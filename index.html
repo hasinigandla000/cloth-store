@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAANA BAANA — Clothing Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<!-- Razorpay SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+:root{
+  --bg:#FDFAF4;--ink:#18160F;--muted:#8A8270;--accent:#B85C2A;--a2:#D4743F;--a3:#E8956A;
+  --accent-lt:#F5EBE0;--surface:#FFFFFF;--border:#E4DDD2;--success:#2A7A4A;--danger:#B83232;
+  --gold:#C4943A;--shadow:rgba(24,22,15,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Jost',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* CURSOR TRAIL (luxury touch) */
+.cursor-dot{position:fixed;width:6px;height:6px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:opacity .3s;mix-blend-mode:multiply;}
+
+/* ── NAV ─────────────────────────────────────── */
+nav{background:rgba(253,250,244,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(16px);}
+.nav-inner{max-width:1260px;margin:0 auto;padding:0 32px;height:68px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;letter-spacing:5px;color:var(--ink);text-decoration:none;position:relative;display:inline-block;}
+.logo span{color:var(--accent);}
+.logo::after{content:'';position:absolute;bottom:-2px;left:0;width:0;height:1px;background:var(--accent);transition:width .4s ease;}
+.logo:hover::after{width:100%;}
+
+.nav-links{display:flex;align-items:center;gap:8px;}
+.admin-link{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:6px 12px;border:1px solid var(--border);border-radius:6px;transition:all .2s;}
+.admin-link:hover{border-color:var(--accent);color:var(--accent);}
+
+.cart-btn{background:var(--ink);color:#fff;border:none;padding:10px 22px;border-radius:8px;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .25s;position:relative;overflow:hidden;}
+.cart-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transition:left .4s;}
+.cart-btn:hover::before{left:100%;}
+.cart-btn:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 6px 20px rgba(184,92,42,.3);}
+.cart-badge{background:var(--accent);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:transform .3s;}
+.cart-badge.bump{animation:bump .3s ease;}
+@keyframes bump{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+
+/* ── HERO ─────────────────────────────────────── */
+.hero{padding:100px 32px 90px;text-align:center;background:var(--ink);color:#fff;position:relative;overflow:hidden;}
+.hero-canvas{position:absolute;inset:0;overflow:hidden;}
+.hero-orb{position:absolute;border-radius:50%;filter:blur(100px);}
+.hero-orb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(184,92,42,.3),transparent 70%);top:-200px;left:-100px;animation:heroOrb 10s ease-in-out infinite;}
+.hero-orb-2{width:400px;height:400px;background:radial-gradient(circle,rgba(196,148,58,.2),transparent 70%);bottom:-100px;right:-50px;animation:heroOrb 12s ease-in-out infinite reverse;}
+@keyframes heroOrb{0%,100%{transform:translate(0,0);}50%{transform:translate(40px,30px);}}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--accent),var(--gold),var(--accent),transparent);}
+
+.hero-content{position:relative;z-index:1;}
+.hero-eyebrow{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:18px;animation:fadeSlideDown .8s ease .1s both;}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8vw,96px);font-weight:700;line-height:1;margin-bottom:20px;animation:fadeSlideDown .8s ease .2s both;}
+.hero h1 em{font-style:italic;color:var(--a3);}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.45);font-weight:300;letter-spacing:.5px;animation:fadeSlideDown .8s ease .3s both;}
+.hero-cta{margin-top:36px;animation:fadeSlideDown .8s ease .4s both;}
+.hero-cta button{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;border:none;padding:15px 36px;border-radius:9px;font-family:'Jost',sans-serif;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .3s;}
+.hero-cta button:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(184,92,42,.5);}
+
+@keyframes fadeSlideDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── FILTER BAR ───────────────────────────────── */
+.filter-bar{max-width:1260px;margin:40px auto 0;padding:0 32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.filt{padding:9px 20px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;letter-spacing:.5px;cursor:pointer;transition:all .2s;font-family:'Jost',sans-serif;position:relative;overflow:hidden;}
+.filt::before{content:'';position:absolute;inset:0;background:var(--ink);transform:scale(0);border-radius:99px;transition:transform .3s;}
+.filt span{position:relative;z-index:1;transition:color .2s;}
+.filt:hover::before,.filt.on::before{transform:scale(1);}
+.filt:hover span,.filt.on span{color:#fff;}
+.filt.on{border-color:var(--ink);}
+
+.search-wrap{margin-left:auto;position:relative;}
+.search-wrap input{padding:9px 16px 9px 40px;border:1px solid var(--border);border-radius:8px;font-family:'Jost',sans-serif;font-size:13px;background:var(--surface);outline:none;width:230px;transition:all .25s;color:var(--ink);}
+.search-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,92,42,.08);width:270px;}
+.search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none;}
+
+/* ── GRID ─────────────────────────────────────── */
+.grid-wrap{max-width:1260px;margin:32px auto 100px;padding:0 32px;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;}
+
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:default;transition:all .3s cubic-bezier(.16,1,.3,1);position:relative;opacity:0;animation:cardReveal .5s ease forwards;}
+@keyframes cardReveal{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.pcard:hover{transform:translateY(-6px);box-shadow:0 20px 50px var(--shadow),0 4px 16px rgba(184,92,42,.08);border-color:rgba(184,92,42,.2);}
+
+.pcard-img{width:100%;aspect-ratio:3/4;background:linear-gradient(135deg,var(--accent-lt),#f0e5d8);display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden;position:relative;}
+.pcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+.pcard:hover .pcard-img img{transform:scale(1.06);}
+.pcard-img-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 60%,rgba(24,22,15,.35));opacity:0;transition:opacity .3s;}
+.pcard:hover .pcard-img-overlay{opacity:1;}
+
+.pcard-badge{position:absolute;top:12px;left:12px;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:5px;}
+
+.pcard-body{padding:16px 18px 18px;}
+.pcard-cat{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.pcard-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:6px;line-height:1.2;}
+.pcard-desc{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.pcard-foot{display:flex;align-items:center;justify-content:space-between;}
+.price{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--ink);}
+.add-btn{background:var(--ink);color:#fff;border:none;padding:9px 15px;border-radius:7px;font-size:11px;font-weight:600;letter-spacing:.5px;cursor:pointer;font-family:'Jost',sans-serif;transition:all .25s;position:relative;overflow:hidden;}
+.add-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transition:left .35s;}
+.add-btn:hover::before{left:100%;}
+.add-btn:hover{background:var(--accent);}
+
+.empty{grid-column:1/-1;text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-icon{font-size:52px;margin-bottom:14px;opacity:.5;}
+
+/* ── CART DRAWER ──────────────────────────────── */
+.ovl{position:fixed;inset:0;background:rgba(24,22,15,.5);z-index:200;opacity:0;pointer-events:none;transition:opacity .35s;backdrop-filter:blur(4px);}
+.ovl.on{opacity:1;pointer-events:all;}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,100vw);background:var(--surface);z-index:201;transform:translateX(100%);transition:transform .35s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;border-left:1px solid var(--border);}
+.drawer.on{transform:translateX(0);}
+.dhead{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.dhead h2{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;}
+.xbtn{background:none;border:1px solid var(--border);font-size:16px;cursor:pointer;color:var(--muted);line-height:1;width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.xbtn:hover{border-color:var(--danger);color:var(--danger);}
+
+.ditems{flex:1;overflow-y:auto;padding:18px 26px;display:flex;flex-direction:column;gap:12px;}
+.citem{display:flex;gap:14px;padding:14px;background:var(--bg);border-radius:10px;align-items:flex-start;transition:all .2s;animation:itemSlide .25s ease;}
+@keyframes itemSlide{from{opacity:0;transform:translateX(10px);}to{opacity:1;transform:translateX(0);}}
+.citem:hover{background:var(--accent-lt);}
+.cimg{width:56px;height:72px;border-radius:7px;background:var(--accent-lt);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;}
+.cimg img{width:100%;height:100%;object-fit:cover;}
+.cname{font-size:14px;font-weight:500;margin-bottom:3px;}
+.cprice{font-size:14px;color:var(--accent);font-weight:600;font-family:'Cormorant Garamond',serif;}
+.cremove{background:none;border:none;color:var(--danger);font-size:11px;font-weight:500;letter-spacing:.5px;cursor:pointer;font-family:'Jost',sans-serif;margin-top:6px;padding:0;transition:opacity .2s;}
+.cremove:hover{opacity:.7;}
+
+.dfoot{padding:22px 26px;border-top:1px solid var(--border);}
+.dtotal-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;}
+.dtotal-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.dtotal-val{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;}
+.checkout-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--ink),#2a2820);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;font-family:'Jost',sans-serif;transition:all .3s;position:relative;overflow:hidden;}
+.checkout-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transition:left .4s;}
+.checkout-btn:hover::before{left:100%;}
+.checkout-btn:hover{background:linear-gradient(135deg,var(--accent),var(--a2));box-shadow:0 8px 24px rgba(184,92,42,.35);}
+.empty-cart{text-align:center;padding:56px 20px;color:var(--muted);font-size:14px;}
+
+/* ── ORDER / PAYMENT MODAL ────────────────────── */
+.modal-bg{position:fixed;inset:0;background:rgba(24,22,15,.6);z-index:400;display:none;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(8px);}
+.modal-bg.on{display:flex;}
+.modal{background:var(--surface);border-radius:18px;padding:40px 36px;max-width:460px;width:100%;animation:modalIn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(15px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-icon{font-size:44px;margin-bottom:16px;}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin-bottom:8px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+.mfield{margin-bottom:14px;}
+.mfield label{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+.mfield input{width:100%;padding:12px 15px;border:1px solid var(--border);border-radius:8px;font-family:'Jost',sans-serif;font-size:14px;background:var(--bg);color:var(--ink);outline:none;transition:all .25s;}
+.mfield input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(184,92,42,.08);}
+
+/* PAYMENT MODE SELECTOR */
+.pay-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.pay-opt{border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;text-align:center;}
+.pay-opt:hover{border-color:var(--accent);}
+.pay-opt.selected{border-color:var(--accent);background:var(--accent-lt);}
+.pay-opt input{display:none;}
+.pay-opt-icon{font-size:24px;margin-bottom:6px;}
+.pay-opt-label{font-size:12px;font-weight:600;letter-spacing:.5px;}
+.pay-opt-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+
+.modal-btns{display:flex;gap:10px;margin-top:6px;}
+.mbtn{flex:1;padding:13px;border-radius:8px;border:none;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .25s;}
+.mbtn-ok{background:linear-gradient(135deg,var(--ink),#2a2820);color:#fff;}
+.mbtn-ok:hover{background:linear-gradient(135deg,var(--accent),var(--a2));box-shadow:0 6px 18px rgba(184,92,42,.3);}
+.mbtn-cancel{background:var(--bg);color:var(--muted);border:1px solid var(--border);}
+.mbtn-cancel:hover{border-color:var(--danger);color:var(--danger);}
+
+/* SUCCESS MODAL */
+.success-modal{text-align:center;}
+.success-modal .check-circle{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--success),#3aae6a);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:32px;animation:popIn .5s cubic-bezier(.16,1,.3,1);}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+
+/* ── TOAST ────────────────────────────────────── */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:13px 22px;border-radius:10px;font-size:13px;z-index:600;transition:transform .3s cubic-bezier(.16,1,.3,1);white-space:nowrap;box-shadow:0 16px 40px rgba(24,22,15,.3);}
+.toast.on{transform:translateX(-50%) translateY(0);}
+
+/* ── LOADING STATE ────────────────────────────── */
+.shimmer{background:linear-gradient(90deg,var(--accent-lt) 25%,#f0e5d8 50%,var(--accent-lt) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+.skel-card{border-radius:14px;overflow:hidden;background:var(--surface);border:1px solid var(--border);}
+.skel-img{width:100%;aspect-ratio:3/4;}
+.skel-body{padding:16px 18px;}
+.skel-line{height:14px;border-radius:6px;margin-bottom:10px;}
+.skel-line.short{width:60%;}
+.skel-line.med{width:80%;}
+
+/* BACK TO TOP */
+.back-top{position:fixed;bottom:28px;right:28px;width:44px;height:44px;background:var(--ink);color:#fff;border:none;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:all .3s;box-shadow:0 4px 16px rgba(24,22,15,.25);z-index:50;}
+.back-top.visible{opacity:1;}
+.back-top:hover{background:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- Cursor dot -->
+<div class="cursor-dot" id="cdot"></div>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">TAANA <span>BAANA</span></a>
+    <div class="nav-links">
+      <a href="admin.html" class="admin-link">Owner Panel</a>
+      <button class="cart-btn" onclick="openCart()">
+        🛍 Cart <span class="cart-badge" id="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-canvas">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">New Collection 2024 · Handpicked Styles</div>
+    <h1>Wear Your<br><em>Story</em></h1>
+    <p class="hero-sub">Crafted with passion · Worn with pride</p>
+    <div class="hero-cta">
+      <button onclick="document.querySelector('.filter-bar').scrollIntoView({behavior:'smooth'})">Explore Collection ↓</button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filt on" onclick="setFilter('All',this)"><span>All</span></button>
+  <button class="filt" onclick="setFilter('Men',this)"><span>Men</span></button>
+  <button class="filt" onclick="setFilter('Women',this)"><span>Women</span></button>
+  <button class="filt" onclick="setFilter('Kids',this)"><span>Kids</span></button>
+  <button class="filt" onclick="setFilter('Ethnic',this)"><span>Ethnic</span></button>
+  <button class="filt" onclick="setFilter('Casual',this)"><span>Casual</span></button>
+  <div class="search-wrap">
+    <input type="text" placeholder="Search pieces..." oninput="setSearch(this.value)">
+  </div>
+</div>
+
+<div class="grid-wrap">
+  <div class="pgrid" id="pgrid">
+    <!-- skeleton -->
+    ${Array(8).fill(`<div class="skel-card"><div class="skel-img shimmer"></div><div class="skel-body"><div class="skel-line shimmer"></div><div class="skel-line med shimmer"></div><div class="skel-line short shimmer"></div></div></div>`).join('')}
+  </div>
+</div>
+
+<!-- Cart -->
+<div class="ovl" id="ovl" onclick="closeCart()"></div>
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    <h2>Your Selections</h2>
+    <button class="xbtn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="ditems" id="ditems"></div>
+  <div class="dfoot">
+    <div class="dtotal-row">
+      <span class="dtotal-label">Total</span>
+      <span class="dtotal-val" id="dtotal">₹0</span>
+    </div>
+    <button class="checkout-btn" onclick="startCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- Order + Payment Modal -->
+<div class="modal-bg" id="order-modal">
+  <div class="modal">
+    <div class="modal-icon">🛍</div>
+    <h3>Complete Your Order</h3>
+    <p class="modal-sub">Enter your details below. Choose your payment method to finish.</p>
+    <div class="mfield"><label>Full Name *</label><input type="text" id="o-name" placeholder="Your name"></div>
+    <div class="mfield"><label>Phone Number *</label><input type="tel" id="o-phone" placeholder="+91 9XXXXXXXXX"></div>
+    <div class="mfield"><label>Delivery Address</label><input type="text" id="o-address" placeholder="House no, Street, City, PIN"></div>
+    <div style="margin-bottom:18px;">
+      <div style="font-size:10px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;">Payment Method</div>
+      <div class="pay-mode">
+        <label class="pay-opt selected" id="opt-online">
+          <input type="radio" name="paymode" value="online" checked>
+          <div class="pay-opt-icon">💳</div>
+          <div class="pay-opt-label">Pay Online</div>
+          <div class="pay-opt-sub">Cards, UPI, Wallets</div>
+        </label>
+        <label class="pay-opt" id="opt-cod">
+          <input type="radio" name="paymode" value="cod">
+          <div class="pay-opt-icon">💵</div>
+          <div class="pay-opt-label">Cash on Delivery</div>
+          <div class="pay-opt-sub">Pay when received</div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-ok" id="place-btn" onclick="placeOrder()">Continue →</button>
+      <button class="mbtn mbtn-cancel" onclick="closeOrderModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-bg" id="success-modal">
+  <div class="modal success-modal">
+    <div class="check-circle">✓</div>
+    <h3>Order Placed!</h3>
+    <p class="modal-sub" id="success-msg">Your order has been placed. We'll contact you to confirm delivery.</p>
+    <button class="mbtn mbtn-ok" style="width:100%;" onclick="closeSuccessModal()">Continue Shopping</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="back-top" id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ── RAZORPAY CONFIG ───────────────────────────────────────────────────────
+// IMPORTANT: Replace with your actual Razorpay Key ID from https://dashboard.razorpay.com
+// Sign up free at razorpay.com, then go to Settings → API Keys → Generate Key
+const RAZORPAY_KEY = 'rzp_test_SuNHNKLhmyBB6s'; // ← Replace this with your key
+
+// ── STORAGE KEYS ──────────────────────────────────────────────────────────
+const STORAGE_KEY='tb_products';
+const CART_KEY='tb_cart';
+const ORDERS_KEY='tb_orders';
+
+let filter='All', search='', cart=JSON.parse(localStorage.getItem(CART_KEY)||'[]');
+
+// ── CURSOR DOT ────────────────────────────────────────────────────────────
+const cdot=document.getElementById('cdot');
+let mx=0,my=0,cx=0,cy=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function animateDot(){
+  cx+=(mx-cx)*.15; cy+=(my-cy)*.15;
+  cdot.style.left=cx+'px'; cdot.style.top=cy+'px';
+  requestAnimationFrame(animateDot);
+}
+animateDot();
+
+// ── BACK TO TOP ───────────────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('back-top').classList.toggle('visible',window.scrollY>300);
+});
+
+// ── PRODUCTS ─────────────────────────────────────────────────────────────
+function getProducts(){return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}
+
+function render(){
+  const grid=document.getElementById('pgrid');
+  let prods=getProducts();
+  if(filter!=='All') prods=prods.filter(p=>p.cat===filter);
+  if(search) prods=prods.filter(p=>p.name.toLowerCase().includes(search.toLowerCase())||(p.desc||'').toLowerCase().includes(search.toLowerCase()));
+  if(!prods.length){
+    grid.innerHTML=`<div class="empty"><div class="empty-icon">👗</div><p style="font-size:15px;font-weight:500">No pieces found</p><p style="font-size:13px;margin-top:6px;">Try adjusting your filter</p></div>`;
+    return;
+  }
+  grid.innerHTML=prods.map((p,i)=>`
+    <div class="pcard" style="animation-delay:${i*0.05}s">
+      <div class="pcard-img">
+        ${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.parentElement.innerHTML='<span style=\\'font-size:52px\\'>👗</span>'">`:'<span style="font-size:52px">👗</span>'}
+        <div class="pcard-img-overlay"></div>
+        ${i<3?'<div class="pcard-badge">New</div>':''}
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat">${p.cat||''}</div>
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-desc">${p.desc||'&nbsp;'}</div>
+        ${p.sizes?`<div style="font-size:11px;color:var(--muted);margin-bottom:12px;letter-spacing:.5px;">${p.sizes}</div>`:''}
+        <div class="pcard-foot">
+          <span class="price">₹${Number(p.price).toLocaleString('en-IN')}</span>
+          <button class="add-btn" onclick="addCart('${p.id}','${p.name.replace(/'/g,"\\'")}',${p.price},'${(p.img||'').replace(/'/g,"\\'")}')">Add ✦</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function setFilter(f,btn){
+  filter=f;
+  document.querySelectorAll('.filt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  render();
+}
+function setSearch(v){search=v;render();}
+
+// ── CART ──────────────────────────────────────────────────────────────────
+function addCart(id,name,price,img){
+  cart.push({id,name,price:Number(price),img});
+  saveCart();
+  toast(`✦ ${name} added!`);
+  const badge=document.getElementById('cart-count');
+  badge.classList.remove('bump');
+  void badge.offsetWidth;
+  badge.classList.add('bump');
+}
+function saveCart(){
+  localStorage.setItem(CART_KEY,JSON.stringify(cart));
+  document.getElementById('cart-count').textContent=cart.length;
+}
+function openCart(){renderCart();document.getElementById('drawer').classList.add('on');document.getElementById('ovl').classList.add('on');}
+function closeCart(){document.getElementById('drawer').classList.remove('on');document.getElementById('ovl').classList.remove('on');}
+function renderCart(){
+  const el=document.getElementById('ditems');
+  if(!cart.length){el.innerHTML='<div class="empty-cart">Your cart is empty<br><span style="font-size:24px;opacity:.4;margin-top:8px;display:block">🛍</span></div>';document.getElementById('dtotal').textContent='₹0';return;}
+  el.innerHTML=cart.map((c,i)=>`
+    <div class="citem">
+      <div class="cimg">${c.img?`<img src="${c.img}" onerror="this.parentElement.innerHTML='👗'">`:'👗'}</div>
+      <div style="flex:1">
+        <div class="cname">${c.name}</div>
+        <div class="cprice">₹${Number(c.price).toLocaleString('en-IN')}</div>
+        <button class="cremove" onclick="removeCart(${i})">✕ Remove</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('dtotal').textContent='₹'+cart.reduce((s,c)=>s+c.price,0).toLocaleString('en-IN');
+}
+function removeCart(i){cart.splice(i,1);saveCart();renderCart();}
+
+// ── PAYMENT MODE ──────────────────────────────────────────────────────────
+document.querySelectorAll('.pay-opt').forEach(opt=>{
+  opt.addEventListener('click',function(){
+    document.querySelectorAll('.pay-opt').forEach(o=>o.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+// ── CHECKOUT ─────────────────────────────────────────────────────────────
+function startCheckout(){
+  if(!cart.length){toast('Your cart is empty!');return;}
+  closeCart();
+  document.getElementById('order-modal').classList.add('on');
+}
+function closeOrderModal(){document.getElementById('order-modal').classList.remove('on');}
+function closeSuccessModal(){document.getElementById('success-modal').classList.remove('on');}
+
+function placeOrder(){
+  const name=document.getElementById('o-name').value.trim();
+  const phone=document.getElementById('o-phone').value.trim();
+  if(!name||!phone){toast('Please enter your name and phone!');return;}
+
+  const payMode=document.querySelector('input[name="paymode"]:checked')?.value||'cod';
+
+  if(payMode==='online'){
+    initiateRazorpay(name,phone);
+  } else {
+    saveOrder(name,phone,'cod','COD');
+  }
+}
+
+function initiateRazorpay(name,phone){
+  const total=cart.reduce((s,c)=>s+c.price,0);
+  const options={
+    key: RAZORPAY_KEY,
+    amount: total*100, // paise
+    currency: 'INR',
+    name: 'TAANA BAANA',
+    description: `Order · ${cart.length} item${cart.length>1?'s':''}`,
+    image: '', // Add your logo URL here
+    prefill:{name,contact:phone},
+    theme:{color:'#B85C2A'},
+    modal:{backdropclose:false},
+    handler: function(response){
+      saveOrder(name,phone,'online',response.razorpay_payment_id||'PAID');
+    }
+  };
+
+  // Check if Razorpay is using test key
+  if(RAZORPAY_KEY==='rzp_test_XXXXXXXXXXXXXXXX'){
+    // Demo mode — simulate success
+    toast('⚠ Demo mode: Configure Razorpay key for real payments');
+    setTimeout(()=>saveOrder(name,phone,'online','DEMO_'+Date.now()),1000);
+    return;
+  }
+
+  try{
+    const rzp=new Razorpay(options);
+    rzp.on('payment.failed',function(resp){
+      toast('Payment failed: '+resp.error.description);
+    });
+    closeOrderModal();
+    rzp.open();
+  }catch(e){
+    toast('Payment gateway error. Please try COD.');
+  }
+}
+
+function saveOrder(name,phone,paymentMode,paymentId){
+  const address=document.getElementById('o-address').value.trim();
+  const orders=JSON.parse(localStorage.getItem(ORDERS_KEY)||'[]');
+  const order={
+    id:'ORD'+Date.now(),name,phone,address,
+    items:[...cart],
+    total:cart.reduce((s,c)=>s+c.price,0),
+    date:new Date().toLocaleString('en-IN'),
+    status:'Pending',
+    paymentMode,
+    paymentId
+  };
+  orders.push(order);
+  localStorage.setItem(ORDERS_KEY,JSON.stringify(orders));
+  cart=[];saveCart();
+  closeOrderModal();
+  ['o-name','o-phone','o-address'].forEach(id=>document.getElementById(id).value='');
+
+  const msg=paymentMode==='online'
+    ?`Payment successful! Order #${order.id.replace('ORD','')} confirmed. We'll contact you for delivery.`
+    :`Order placed! We'll contact you at ${phone} to confirm delivery.`;
+  document.getElementById('success-msg').textContent=msg;
+  document.getElementById('success-modal').classList.add('on');
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3000);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+document.getElementById('cart-count').textContent=cart.length;
+setTimeout(render,300); // after skeleton shows briefly
+
+// Live sync when admin updates products
+window.addEventListener('storage',e=>{if(e.key===STORAGE_KEY)render();});
+</script>
+</body>
+</html>

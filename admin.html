@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAANA BAANA — Owner Sanctum</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0906;--s1:#110F0A;--s2:#181510;--s3:#1F1C15;--border:#2A2720;
+  --ink:#EDE9DF;--muted:#6B6555;--accent:#C4793A;--a2:#E09050;--a3:#F5B878;
+  --danger:#C84040;--success:#3E8E5A;--gold:#D4A843;
+  --glow:rgba(196,121,58,.18);--glow2:rgba(196,121,58,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Jost',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* NOISE TEXTURE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.5;}
+
+/* ANIMATED BG ORBS */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;animation:orbFloat 12s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:radial-gradient(circle,rgba(196,121,58,.07),transparent 70%);top:-100px;right:-100px;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(212,168,67,.05),transparent 70%);bottom:-80px;left:-80px;animation-delay:-4s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(20px,30px) scale(1.05);}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+
+/* ── LOGIN ──────────────────────────────────────── */
+#ls{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:500;background:var(--bg);}
+#ls.fade-out{animation:fadeOut .5s forwards;}
+@keyframes fadeOut{to{opacity:0;pointer-events:none;}}
+
+.login-wrap{position:relative;width:100%;max-width:380px;padding:24px;}
+.login-glow{position:absolute;inset:-40px;background:radial-gradient(circle at 50% 50%,rgba(196,121,58,.12),transparent 70%);pointer-events:none;animation:pulse 4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.6;}50%{opacity:1;}}
+
+.lbox{position:relative;background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:20px;padding:48px 44px;backdrop-filter:blur(20px);animation:slideUp .7s cubic-bezier(.16,1,.3,1) forwards;opacity:0;transform:translateY(30px);}
+@keyframes slideUp{to{opacity:1;transform:translateY(0);}}
+.lbox::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,rgba(196,121,58,.06),transparent 50%);pointer-events:none;}
+
+.llogo{font-family:'Cormorant Garamond',serif;font-size:28px;letter-spacing:5px;font-weight:700;margin-bottom:2px;background:linear-gradient(135deg,var(--a3),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.lsub{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:36px;}
+.lerr{background:rgba(200,64,64,.1);border:1px solid rgba(200,64,64,.2);color:var(--danger);font-size:12px;padding:10px 14px;border-radius:8px;margin-bottom:16px;display:none;animation:shake .4s cubic-bezier(.36,.07,.19,.97);}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 16px;color:var(--ink);font-family:'Jost',sans-serif;font-size:14px;outline:none;transition:all .25s;}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+
+.sign-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;border:none;padding:14px;border-radius:10px;font-family:'Jost',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;margin-top:4px;}
+.sign-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s;}
+.sign-btn:hover::before{left:100%;}
+.sign-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(196,121,58,.4);}
+.sign-btn:active{transform:translateY(0);}
+
+/* ── ADMIN SHELL ────────────────────────────────── */
+#as{display:none;position:relative;z-index:1;min-height:100vh;}
+#as.visible{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* NAV */
+.anav{background:rgba(17,15,10,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;padding:0 32px;display:flex;align-items:center;gap:24px;height:64px;}
+.alogo{font-family:'Cormorant Garamond',serif;font-size:20px;letter-spacing:4px;font-weight:700;background:linear-gradient(135deg,var(--a3),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;}
+.anav-badge{font-size:9px;letter-spacing:2px;color:var(--muted);background:var(--s3);border:1px solid var(--border);padding:3px 8px;border-radius:4px;margin-left:4px;}
+
+.tabs{display:flex;gap:2px;flex:1;justify-content:center;}
+.tab{background:none;border:none;color:var(--muted);font-family:'Jost',sans-serif;font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;padding:8px 18px;border-radius:7px;cursor:pointer;transition:all .2s;position:relative;}
+.tab.on{background:var(--s3);color:var(--ink);}
+.tab.on::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:24px;height:2px;background:var(--accent);border-radius:2px;}
+.tab:hover:not(.on){color:var(--ink);background:var(--s2);}
+
+.nav-right{display:flex;align-items:center;gap:12px;margin-left:auto;}
+.user-panel-link{background:var(--s3);border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:7px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;text-decoration:none;display:flex;align-items:center;gap:6px;}
+.user-panel-link:hover{border-color:var(--accent);color:var(--accent);}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:7px 14px;border-radius:7px;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+.cnt{max-width:1100px;margin:0 auto;padding:36px 32px;}
+
+/* PANELS */
+.panel{display:none;animation:fadeIn .3s ease;}
+.panel.on{display:block;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:36px;}
+.stat{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;}
+.stat:hover{transform:translateY(-3px);border-color:rgba(196,121,58,.3);}
+.stat::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(196,121,58,.04),transparent);pointer-events:none;}
+.stat-icon{font-size:22px;margin-bottom:10px;display:block;}
+.stat-n{font-size:30px;font-weight:600;color:var(--accent);margin-bottom:4px;font-family:'Cormorant Garamond',serif;transition:all .3s;}
+.stat-l{font-size:11px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.stat-bar{position:absolute;bottom:0;left:0;width:40%;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+
+/* SECTION */
+.sbox{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px;}
+.sbox-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.sbox-head h3{font-size:13px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
+.stitle{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;margin-bottom:24px;background:linear-gradient(135deg,var(--ink),var(--muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* FORM */
+label{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px 15px;color:var(--ink);font-family:'Jost',sans-serif;font-size:14px;outline:none;transition:all .25s;margin-bottom:0;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow);}
+textarea{resize:vertical;min-height:80px;}
+select option{background:var(--s2);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:24px;}
+.fgrid .full{grid-column:1/-1;}
+.ffield{display:flex;flex-direction:column;}
+
+.img-prev{width:100%;height:190px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:border-color .2s;margin-bottom:0;}
+.img-prev:hover{border-color:var(--muted);}
+.img-prev img{width:100%;height:100%;object-fit:cover;}
+.img-ph{color:var(--muted);font-size:13px;text-align:center;}
+
+/* BUTTONS */
+.btn{padding:11px 20px;border-radius:9px;border:none;font-family:'Jost',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transition:left .4s;}
+.btn:hover::before{left:100%;}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--a2));color:#fff;}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(196,121,58,.35);}
+.btn-full{width:100%;}
+.btn-sm{font-size:11px;padding:7px 13px;}
+.btn-del{background:rgba(200,64,64,.1);color:var(--danger);border:1px solid rgba(200,64,64,.15);}
+.btn-del:hover{background:var(--danger);color:#fff;border-color:var(--danger);}
+.btn-edit{background:var(--s3);color:var(--ink);border:1px solid var(--border);}
+.btn-edit:hover{border-color:var(--accent);color:var(--accent);}
+.add-err{color:var(--danger);font-size:12px;margin:0 24px 16px;background:rgba(200,64,64,.08);padding:10px 14px;border-radius:8px;display:none;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:12px 20px;border-bottom:1px solid var(--border);font-weight:500;}
+td{padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr{transition:background .15s;}
+tbody tr:hover td{background:var(--s3);}
+.thumb{width:46px;height:58px;border-radius:7px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden;flex-shrink:0;}
+.thumb img{width:100%;height:100%;object-fit:cover;}
+.catbadge{font-size:10px;padding:4px 11px;border-radius:99px;background:rgba(196,121,58,.1);color:var(--accent);font-weight:500;letter-spacing:.5px;border:1px solid rgba(196,121,58,.15);}
+.acts{display:flex;gap:8px;}
+.nodata{text-align:center;padding:56px;color:var(--muted);font-size:14px;}
+
+/* EDIT MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);}
+.mbg.on{display:flex;}
+.mbox{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:18px;padding:32px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;animation:modalIn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mbox h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:22px;}
+.mfoot{display:flex;gap:10px;margin-top:20px;}
+.mfield{margin-bottom:16px;}
+
+/* ORDERS */
+.orders-grid{display:grid;gap:16px;}
+.ocard{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border);border-radius:14px;padding:22px 24px;transition:transform .2s,border-color .2s;animation:cardIn .3s ease forwards;opacity:0;}
+@keyframes cardIn{to{opacity:1;}}
+.ocard:hover{transform:translateY(-2px);border-color:rgba(196,121,58,.2);}
+.ohead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.oid{font-size:11px;color:var(--muted);letter-spacing:1px;}
+.ostatus{font-size:10px;padding:4px 12px;border-radius:99px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+.os-pending{background:rgba(196,121,58,.12);color:var(--accent);border:1px solid rgba(196,121,58,.2);}
+.os-done{background:rgba(62,142,90,.12);color:var(--success);border:1px solid rgba(62,142,90,.2);}
+.oitems{font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6;}
+.ocust{font-size:13px;margin-bottom:6px;display:flex;gap:16px;flex-wrap:wrap;}
+.ototal{font-size:17px;font-weight:600;color:var(--accent);font-family:'Cormorant Garamond',serif;}
+.odate{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.5px;}
+.opayment{font-size:11px;padding:3px 9px;border-radius:5px;margin-left:8px;background:rgba(62,142,90,.12);color:var(--success);border:1px solid rgba(62,142,90,.15);}
+.nodata{padding:56px;text-align:center;color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(90px);background:linear-gradient(135deg,var(--s2),var(--s3));border:1px solid var(--border);color:var(--ink);padding:13px 22px;border-radius:10px;font-size:13px;z-index:700;transition:transform .3s cubic-bezier(.16,1,.3,1);white-space:nowrap;box-shadow:0 16px 40px rgba(0,0,0,.5);}
+.toast.on{transform:translateX(-50%) translateY(0);}
+.toast-icon{margin-right:6px;}
+
+/* PRODUCT COUNT BADGE */
+#pcnt{font-size:11px;color:var(--muted);letter-spacing:.5px;}
+
+/* Animated entry for rows */
+@keyframes rowIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+tbody tr{animation:rowIn .25s ease forwards;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="login-wrap">
+    <div class="login-glow"></div>
+    <div class="lbox">
+      <div class="llogo">TAANA BAANA</div>
+      <div class="lsub">Owner Sanctum · Restricted Access</div>
+      <div class="lerr" id="lerr">Invalid credentials. Please try again.</div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="lu" placeholder="owner" autocomplete="username">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="lp" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+      </div>
+      <button class="sign-btn" onclick="login()">Enter Sanctum →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="as">
+  <nav class="anav">
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+      <div class="alogo">TAANA BAANA</div>
+      <span class="anav-badge">ADMIN</span>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="sw('products',this)">Products</button>
+      <button class="tab" onclick="sw('add',this)">+ Add</button>
+      <button class="tab" onclick="sw('orders',this)">Orders</button>
+    </div>
+    <div class="nav-right">
+      <a href="index.html" class="user-panel-link">🛍 User Panel ↗</a>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="cnt">
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-icon">📦</span>
+        <div class="stat-n" id="stp">0</div>
+        <div class="stat-l">Products</div>
+        <div class="stat-bar"></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">🛍</span>
+        <div class="stat-n" id="sto">0</div>
+        <div class="stat-l">Orders</div>
+        <div class="stat-bar"></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">💰</span>
+        <div class="stat-n" id="str">₹0</div>
+        <div class="stat-l">Revenue</div>
+        <div class="stat-bar"></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">✅</span>
+        <div class="stat-n" id="stpaid">₹0</div>
+        <div class="stat-l">Paid Online</div>
+        <div class="stat-bar"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS PANEL -->
+    <div class="panel on" id="panel-products">
+      <div class="sbox">
+        <div class="sbox-head">
+          <h3>All Products</h3>
+          <span id="pcnt"></span>
+        </div>
+        <table>
+          <thead><tr><th>Image</th><th>Name / Sizes</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+          <tbody id="ptbody"><tr><td colspan="5" class="nodata">No products yet — add your first piece</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADD PANEL -->
+    <div class="panel" id="panel-add">
+      <div class="stitle">Add New Product</div>
+      <div class="sbox">
+        <div class="fgrid">
+          <div class="ffield">
+            <label>Product Name *</label>
+            <input type="text" id="pn" placeholder="e.g. Anarkali Kurta Set">
+          </div>
+          <div class="ffield">
+            <label>Category *</label>
+            <select id="pc">
+              <option value="">Select category</option>
+              <option value="Men">Men</option>
+              <option value="Women">Women</option>
+              <option value="Kids">Kids</option>
+              <option value="Ethnic">Ethnic</option>
+              <option value="Casual">Casual</option>
+            </select>
+          </div>
+          <div class="ffield">
+            <label>Price (₹) *</label>
+            <input type="number" id="pp" placeholder="1499" min="0">
+          </div>
+          <div class="ffield">
+            <label>Available Sizes</label>
+            <input type="text" id="ps" placeholder="S, M, L, XL, XXL">
+          </div>
+          <div class="ffield full">
+            <label>Description</label>
+            <textarea id="pd" placeholder="Describe the fabric, style, and occasion..."></textarea>
+          </div>
+          <div class="ffield full">
+            <label>Image URL</label>
+            <input type="text" id="pi" placeholder="https://..." oninput="prevImg(this.value,'iprev')">
+            <div style="margin-top:10px;">
+              <div class="img-prev" id="iprev"><div class="img-ph"><div style="font-size:36px;margin-bottom:8px">🖼</div><div>Paste URL above to preview</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="add-err" id="aerr"></div>
+        <div style="padding:0 24px 24px;">
+          <button class="btn btn-p" onclick="addProduct()">Add Product →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS PANEL -->
+    <div class="panel" id="panel-orders">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+        <div class="stitle" style="margin-bottom:0;">Orders</div>
+      </div>
+      <div class="orders-grid" id="olist"><div class="nodata">No orders yet</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="mbg" id="emodal">
+  <div class="mbox">
+    <h3>Edit Product</h3>
+    <input type="hidden" id="eid">
+    <div class="mfield"><label>Product Name</label><input type="text" id="en"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="mfield"><label>Category</label>
+        <select id="ec"><option value="Men">Men</option><option value="Women">Women</option><option value="Kids">Kids</option><option value="Ethnic">Ethnic</option><option value="Casual">Casual</option></select>
+      </div>
+      <div class="mfield"><label>Price (₹)</label><input type="number" id="ep"></div>
+    </div>
+    <div class="mfield"><label>Sizes</label><input type="text" id="es"></div>
+    <div class="mfield"><label>Description</label><textarea id="ed"></textarea></div>
+    <div class="mfield"><label>Image URL</label><input type="text" id="ei" oninput="prevImg(this.value,'eprev')"></div>
+    <div class="img-prev" id="eprev" style="margin-top:10px;margin-bottom:16px;height:140px;"></div>
+    <div class="mfoot">
+      <button class="btn btn-p" onclick="saveEdit()">Save Changes ✓</button>
+      <button class="btn btn-del" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_U='owner', ADMIN_P='taanabaana2024';
+const SK='tb_products', OK='tb_orders';
+
+// ── AUTH ──
+function login(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const err=document.getElementById('lerr');
+  if(u===ADMIN_U&&p===ADMIN_P){
+    sessionStorage.setItem('tb_admin','1');
+    const ls=document.getElementById('ls');
+    ls.classList.add('fade-out');
+    setTimeout(()=>{
+      ls.style.display='none';
+      const as=document.getElementById('as');
+      as.style.display='block';
+      as.classList.add('visible');
+      loadAll();
+    },500);
+  } else {
+    err.style.display='block';
+    err.style.animation='none';
+    requestAnimationFrame(()=>{err.style.animation='shake .4s cubic-bezier(.36,.07,.19,.97)';});
+  }
+}
+function logout(){
+  sessionStorage.removeItem('tb_admin');
+  document.getElementById('ls').style.display='flex';
+  document.getElementById('ls').classList.remove('fade-out');
+  document.getElementById('as').style.display='none';
+  document.getElementById('lu').value='';
+  document.getElementById('lp').value='';
+}
+if(sessionStorage.getItem('tb_admin')){
+  document.getElementById('ls').style.display='none';
+  document.getElementById('as').style.display='block';
+  document.getElementById('as').classList.add('visible');
+  setTimeout(loadAll,0);
+}
+
+// ── DATA ──
+function getP(){return JSON.parse(localStorage.getItem(SK)||'[]');}
+function getO(){return JSON.parse(localStorage.getItem(OK)||'[]');}
+function saveP(arr){localStorage.setItem(SK,JSON.stringify(arr));}
+
+function loadAll(){renderTable();renderOrders();updateStats();}
+
+function updateStats(){
+  const p=getP(), o=getO();
+  animateNum('stp',p.length,'');
+  animateNum('sto',o.length,'');
+  const rev=o.reduce((s,x)=>s+(x.total||0),0);
+  animateNum('str',rev,'₹');
+  const paid=o.filter(x=>x.paymentMode==='online').reduce((s,x)=>s+(x.total||0),0);
+  animateNum('stpaid',paid,'₹');
+}
+
+function animateNum(id,target,prefix){
+  const el=document.getElementById(id);
+  const start=0, dur=600;
+  const t0=performance.now();
+  function step(now){
+    const p=Math.min((now-t0)/dur,1);
+    const val=Math.round(start+(target-start)*p);
+    el.textContent=prefix+(prefix==='₹'?val.toLocaleString('en-IN'):val);
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── TABS ──
+function sw(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('panel-'+name).classList.add('on');
+  btn.classList.add('on');
+  if(name==='products') renderTable();
+  if(name==='orders') renderOrders();
+}
+
+// ── TABLE ──
+function renderTable(){
+  const prods=getP();
+  document.getElementById('pcnt').textContent=prods.length+' items';
+  const tb=document.getElementById('ptbody');
+  if(!prods.length){tb.innerHTML='<tr><td colspan="5" class="nodata">No products yet — click "+ Add" to get started</td></tr>';return;}
+  tb.innerHTML=prods.map((p,i)=>`
+    <tr style="animation-delay:${i*0.04}s">
+      <td><div class="thumb">${p.img?`<img src="${p.img}" onerror="this.parentElement.innerHTML='👗'">`:'👗'}</div></td>
+      <td>
+        <div style="font-weight:500">${p.name}</div>
+        ${p.sizes?`<div style="font-size:11px;color:var(--muted);margin-top:3px">${p.sizes}</div>`:''}
+      </td>
+      <td><span class="catbadge">${p.cat||'—'}</span></td>
+      <td style="font-weight:600;color:var(--accent);">₹${Number(p.price).toLocaleString('en-IN')}</td>
+      <td>
+        <div class="acts">
+          <button class="btn btn-edit btn-sm" onclick="openEdit('${p.id}')">Edit</button>
+          <button class="btn btn-del btn-sm" onclick="delProduct('${p.id}','${p.name.replace(/'/g,"\\'")}')">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ── ADD ──
+function prevImg(url,prevId){
+  const el=document.getElementById(prevId);
+  if(url.trim()) el.innerHTML=`<img src="${url}" onerror="this.innerHTML='<div class=\\'img-ph\\'><div style=\\'font-size:28px\\'>❌</div><div style=\\'margin-top:6px\\'>Cannot load</div></div>'">`;
+  else el.innerHTML='<div class="img-ph"><div style="font-size:36px;margin-bottom:8px">🖼</div><div>Paste URL above to preview</div></div>';
+}
+function addProduct(){
+  const name=document.getElementById('pn').value.trim();
+  const cat=document.getElementById('pc').value;
+  const price=document.getElementById('pp').value;
+  const err=document.getElementById('aerr');
+  if(!name||!cat||!price){err.textContent='Please fill Name, Category, and Price.';err.style.display='block';return;}
+  err.style.display='none';
+  const prods=getP();
+  prods.push({id:'p'+Date.now(),name,cat,price:Number(price),
+    sizes:document.getElementById('ps').value.trim(),
+    desc:document.getElementById('pd').value.trim(),
+    img:document.getElementById('pi').value.trim(),at:Date.now()
+  });
+  saveP(prods);
+  ['pn','pp','ps','pd','pi'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('pc').value='';
+  prevImg('','iprev');
+  toast('✨ Product added successfully!');
+  updateStats();
+}
+
+// ── EDIT ──
+function openEdit(id){
+  const p=getP().find(x=>x.id===id);if(!p)return;
+  document.getElementById('eid').value=id;
+  document.getElementById('en').value=p.name;
+  document.getElementById('ec').value=p.cat;
+  document.getElementById('ep').value=p.price;
+  document.getElementById('es').value=p.sizes||'';
+  document.getElementById('ed').value=p.desc||'';
+  document.getElementById('ei').value=p.img||'';
+  prevImg(p.img||'','eprev');
+  document.getElementById('emodal').classList.add('on');
+}
+function closeModal(){document.getElementById('emodal').classList.remove('on');}
+function saveEdit(){
+  const id=document.getElementById('eid').value;
+  const prods=getP();
+  const i=prods.findIndex(x=>x.id===id);if(i<0)return;
+  prods[i]={...prods[i],
+    name:document.getElementById('en').value.trim(),
+    cat:document.getElementById('ec').value,
+    price:Number(document.getElementById('ep').value),
+    sizes:document.getElementById('es').value.trim(),
+    desc:document.getElementById('ed').value.trim(),
+    img:document.getElementById('ei').value.trim()
+  };
+  saveP(prods);closeModal();renderTable();updateStats();
+  toast('✅ Product updated!');
+}
+
+// ── DELETE ──
+function delProduct(id,name){
+  if(!confirm(`Delete "${name}"?\nThis cannot be undone.`))return;
+  saveP(getP().filter(p=>p.id!==id));
+  renderTable();updateStats();
+  toast('🗑 Product removed.');
+}
+
+// ── ORDERS ──
+function renderOrders(){
+  const orders=getO();
+  const el=document.getElementById('olist');
+  if(!orders.length){el.innerHTML='<div class="nodata">No orders received yet</div>';return;}
+  el.innerHTML=[...orders].reverse().map((o,i)=>`
+    <div class="ocard" style="animation-delay:${i*0.06}s">
+      <div class="ohead">
+        <span class="oid">ORDER #${o.id.replace('ORD','')}</span>
+        <div>
+          <span class="ostatus os-pending">Pending</span>
+          ${o.paymentMode==='online'?`<span class="opayment">💳 Online Paid</span>`:`<span style="font-size:11px;padding:3px 9px;border-radius:5px;background:rgba(196,121,58,.1);color:var(--muted);margin-left:8px;">COD</span>`}
+        </div>
+      </div>
+      <div class="ocust">
+        <span>👤 ${o.name}</span>
+        <span>📞 ${o.phone}</span>
+        ${o.address?`<span>📍 ${o.address}</span>`:''}
+      </div>
+      <div class="oitems">${(o.items||[]).map(i=>i.name).join(' · ')}</div>
+      <div class="ototal">₹${Number(o.total||0).toLocaleString('en-IN')}</div>
+      <div class="odate">🕐 ${o.date}</div>
+    </div>`).join('');
+}
+
+// ── TOAST ──
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3000);
+}
+
+document.getElementById('emodal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
